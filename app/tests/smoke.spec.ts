@@ -11,7 +11,10 @@ const SECTION_ORDER = [
   'value',
   'partnership',
   'team',
-  'media',
+  'media-video',
+  'media-podcast',
+  'media-presentation',
+  'media-document',
   'faq',
   'contact',
 ];
@@ -112,11 +115,20 @@ test.describe('Showcase smoke', () => {
     await expect(page.locator('#governance')).toBeInViewport();
   });
 
-  test('media placeholders are shown instead of broken downloads', async ({ page }) => {
+  test('media types have their own sections and placeholders instead of broken downloads', async ({ page }) => {
     await openProposal(page);
-    const media = page.locator('#media');
-    await expect(media.getByText('قيد الإعداد').first()).toBeVisible();
-    await expect(media.locator('a[download]')).toHaveCount(0);
+    const video = page.locator('#media-video');
+    const podcast = page.locator('#media-podcast');
+    const presentation = page.locator('#media-presentation');
+    const document = page.locator('#media-document');
+    await expect(video).toContainText('فيديو تعريفي بالمشروع');
+    await expect(podcast).toContainText('بودكاست المشروع');
+    await expect(presentation).toContainText('العرض التقديمي للمشروع');
+    await expect(document).toContainText('وثيقة التصوّر الأولي للمنظومة');
+    for (const section of [video, podcast, presentation, document]) {
+      await expect(section.getByText('قيد الإعداد')).toBeVisible();
+      await expect(section.locator('a[download]')).toHaveCount(0);
+    }
   });
 
   test('contact form validates required fields and keeps consent unchecked', async ({ page }) => {

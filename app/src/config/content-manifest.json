@@ -39,11 +39,12 @@
       "alt": ""
     },
     "podcast": {
-      "enabled": false,
-      "status": "unavailable",
-      "title": "",
+      "enabled": true,
+      "status": "preparing",
+      "title": "بودكاست المشروع",
       "src": "",
-      "downloadName": ""
+      "downloadName": "",
+      "note": "البودكاست قيد الإعداد، وسيُتاح هنا عند تجهيز النسخة المعتمدة."
     }
   },
   "assets": {

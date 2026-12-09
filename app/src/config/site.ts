@@ -8,7 +8,7 @@ import manifest from './content-manifest.json';
  *   - project name, tagline and disclaimer      -> siteConfig.name / disclaimer
  *   - contact channels (left empty on purpose)  -> siteConfig.contact
  *   - contact form wiring                       -> siteConfig.form
- *   - media (document, deck, video, hero)       -> content-manifest.json "media"
+ *   - media (document, deck, video, podcast, hero) -> content-manifest.json "media"
  *   - SEO title / description / OG image        -> content-manifest.json "seo"
  *   - colours                                   -> CSS tokens in src/index.css (:root)
  *
@@ -124,9 +124,7 @@ export function scrollToSection(selector: string): void {
 /** Persistent on-screen marker shown on every protected page (header strip and print header). */
 export const PROPOSAL_WATERMARK = 'تصوّر مقترح للنقاش — ليس خدمة مالية ولا ترخيصاً';
 
-/** Scrolls to the contact section; the form listens for the event and focuses its first field. */
+/** Dispatch the custom event used by the partnership CTA; form validation then focuses the first field. */
 export function openPartnershipForm(): void {
-  if (typeof window === 'undefined') return;
-  scrollToSection('#contact');
-  window.dispatchEvent(new CustomEvent(PARTNERSHIP_EVENT));
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(PARTNERSHIP_EVENT));
 }
