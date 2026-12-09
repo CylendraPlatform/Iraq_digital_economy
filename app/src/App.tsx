@@ -9,8 +9,20 @@ import ContactSection from './sections/ContactSection';
 import Footer from './sections/Footer';
 import SeoHead from './components/SeoHead';
 import WatermarkOverlay from './components/auth/WatermarkOverlay';
+import AudienceWindow from './features/presentation/AudienceWindow';
+import { isAudienceWindow } from './features/presentation/sync';
 
 export default function App() {
+  // Second-screen window for the presentation (opened from the presenter console): slide only, nothing else.
+  if (typeof window !== 'undefined' && isAudienceWindow(window.location.search)) {
+    return (
+      <>
+        <WatermarkOverlay />
+        <AudienceWindow />
+      </>
+    );
+  }
+
   return (
     <div dir="rtl" lang="ar" className="min-h-[100dvh] bg-paper text-ink">
       <SeoHead />

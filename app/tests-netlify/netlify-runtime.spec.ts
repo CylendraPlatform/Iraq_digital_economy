@@ -218,6 +218,30 @@ test.describe('Netlify runtime - protected assets', () => {
     await context.dispose();
   });
 
+  test('the investment deck (slides with spaces in their names, thumbnails, PDF) is served to a proposal session only', async () => {
+    const deck = [
+      `/slides/${encodeURIComponent('slide (1).jpg')}`,
+      `/slides/${encodeURIComponent('slide (44).jpg')}`,
+      '/slides/thumbs/slide-01.webp',
+      '/slides/presentation.pdf',
+    ];
+    const anonymous = await anonymousContext();
+    for (const asset of deck) {
+      expect((await anonymous.get(asset)).status(), `${asset} must be 403 when unauthenticated`).toBe(403);
+    }
+    await anonymous.dispose();
+
+    const context = await signedInContext('proposal');
+    for (const asset of deck) {
+      const response = await context.get(asset);
+      expect(response.status(), `${asset} must be 200 for a proposal session`).toBe(200);
+    }
+    const pdf = await context.get('/slides/presentation.pdf');
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    expect((await pdf.body()).length).toBe(14945802);
+    await context.dispose();
+  });
+
   test('the project podcast is served as audio to a proposal session only', async () => {
     const podcast = '/audio/audio-iraq_digital_economy.mp3';
     const anonymous = await anonymousContext();

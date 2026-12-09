@@ -102,6 +102,23 @@ function clearRateLimit(ip: string): void {
   rateLimitMap.delete(ip);
 }
 
+/**
+ * Resolves a URL sub-path (still percent-encoded, e.g. "slides/slide%20(1).jpg") to a file inside `root`.
+ * Returns null for malformed encoding or anything that would escape `root` (e.g. "%2e%2e/").
+ */
+function resolveInside(root: string, encodedSubPath: string): string | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(encodedSubPath);
+  } catch {
+    return null;
+  }
+  if (decoded.includes('\0')) return null;
+  const base = path.resolve(root);
+  const full = path.resolve(base, decoded);
+  return full.startsWith(base + path.sep) ? full : null;
+}
+
 function serveStaticFile(filePath: string, res: ServerResponse): boolean {
   if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     const ext = path.extname(filePath).toLowerCase();
@@ -359,9 +376,8 @@ function createAuthMiddleware(isProductionPreview = false, devServer?: ViteDevSe
         ) {
           if (!hasProposal) return send403Forbidden(res, 'Protected Proposal Asset');
           if (isProductionPreview) {
-            const subPath = pathname.slice('/protected/'.length);
-            const filePath = path.join(distRoot, 'protected', subPath);
-            if (serveStaticFile(filePath, res)) return;
+            const filePath = resolveInside(path.join(distRoot, 'protected'), pathname.slice('/protected/'.length));
+            if (filePath && serveStaticFile(filePath, res)) return;
           }
         } else {
           // FAIL-CLOSED DEFAULT FOR ANY UNRECOGNIZED /protected/* PATH
@@ -393,8 +409,8 @@ function createAuthMiddleware(isProductionPreview = false, devServer?: ViteDevSe
             const filePath = path.join(distRoot, 'protected/images', matchedSensitiveImage);
             if (serveStaticFile(filePath, res)) return;
           } else {
-            const filePath = path.join(distRoot, 'protected', pathname.slice(1));
-            if (serveStaticFile(filePath, res)) return;
+            const filePath = resolveInside(path.join(distRoot, 'protected'), pathname.slice(1));
+            if (filePath && serveStaticFile(filePath, res)) return;
           }
         } else if (devServer && isProposalPath && (req.headers.accept || '').includes('text/html')) {
           // In Vite dev mode, serve and transform proposal/index.html

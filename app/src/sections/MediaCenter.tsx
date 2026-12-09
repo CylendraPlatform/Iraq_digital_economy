@@ -1,11 +1,12 @@
-import { Clock, Download, FileText, PlayCircle, Presentation } from 'lucide-react';
+import { Clock, Download, FileText, PlayCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SectionHeader } from '../components/primitives';
 import PodcastSection from './PodcastSection';
+import PresentationSection from '../features/presentation/PresentationSection';
 import { isMediaReady, siteConfig, type MediaAsset } from '../config/site';
 
-/** The podcast has its own richer section: see PodcastSection. */
-type MediaKind = 'document' | 'presentation' | 'video';
+/** The podcast and the presentation have their own richer sections: see PodcastSection and PresentationSection. */
+type MediaKind = 'document' | 'video';
 
 /** Background per block, alternating like the rest of the page so consecutive media sections read as separate. */
 const SECTION_TONE = {
@@ -119,18 +120,7 @@ export default function MediaCenter() {
         previewLabel="معاينة الوثيقة"
         downloadLabel="تحميل الوثيقة"
       />
-      <MediaBlock
-        id="media-presentation"
-        kind="presentation"
-        tone="sand"
-        asset={siteConfig.media.presentation}
-        icon={<Presentation className="w-6 h-6" aria-hidden="true" />}
-        overline="العرض التقديمي"
-        title="العرض التقديمي للمشروع"
-        intro="يعرض هذا القسم الشرائح التعريفية بالمشروع عند اعتماد النسخة النهائية."
-        previewLabel="معاينة الشرائح"
-        downloadLabel="تحميل العرض"
-      />
+      <PresentationSection />
       <PodcastSection className={`section${SECTION_TONE.surface}`} />
       <MediaBlock
         id="media-video"

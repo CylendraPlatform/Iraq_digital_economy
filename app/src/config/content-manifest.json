@@ -16,11 +16,12 @@
     },
     "presentation": {
       "enabled": true,
-      "status": "preparing",
-      "title": "العرض التقديمي للمشروع",
-      "src": "",
-      "downloadName": "",
-      "note": "العرض التقديمي قيد الإعداد، وسيُعرض هنا عند توفر النسخة المعتمدة."
+      "status": "ready",
+      "title": "العرض الاستثماري للمشروع",
+      "src": "/slides/presentation.pdf",
+      "downloadName": "iraq-digital-economy-presentation.pdf",
+      "note": "44 شريحة أصلية مع ملف PDF الكامل.",
+      "sizeBytes": 14945802
     },
     "video": {
       "enabled": true,

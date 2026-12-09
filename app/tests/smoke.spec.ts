@@ -148,9 +148,11 @@ test.describe('Showcase smoke', () => {
     const document = page.locator('#media-document');
     await expect(video).toContainText('فيديو تعريفي بالمشروع');
     await expect(podcast).toContainText('بودكاست المشروع');
-    await expect(presentation).toContainText('العرض التقديمي للمشروع');
+    await expect(presentation).toContainText('استعرض العرض الاستثماري للمشروع');
     await expect(document).toContainText('وثيقة التصوّر الأولي للمنظومة');
-    for (const section of [video, presentation, document]) {
+    // The presentation is ready: its own viewer section (tests/presentation.spec.ts) offers the real PDF.
+    await expect(presentation.locator('a[download]')).toHaveAttribute('href', '/slides/presentation.pdf');
+    for (const section of [video, document]) {
       await expect(section.getByText('قيد الإعداد', { exact: true }).first()).toBeVisible();
       await expect(section.locator('a[download]')).toHaveCount(0);
     }
