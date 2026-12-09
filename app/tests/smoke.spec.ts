@@ -115,6 +115,31 @@ test.describe('Showcase smoke', () => {
     await expect(page.locator('#governance')).toBeInViewport();
   });
 
+  test('"more" menu links reach each separate media section', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openProposal(page);
+    const nav = page.getByRole('navigation', { name: 'التنقل الرئيسي' });
+    const targets: ReadonlyArray<readonly [string, string]> = [
+      ['الفيديو التعريفي', '#media-video'],
+      ['البودكاست', '#media-podcast'],
+      ['العرض التقديمي', '#media-presentation'],
+      ['وثيقة المشروع', '#media-document'],
+    ];
+    for (const [label, selector] of targets) {
+      await nav.getByRole('button', { name: 'المزيد' }).click();
+      await nav.getByRole('link', { name: label, exact: true }).click();
+      await expect(page.locator(selector)).toBeInViewport();
+    }
+  });
+
+  test('mobile menu links reach the podcast section', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openProposal(page);
+    await page.getByRole('button', { name: 'فتح القائمة' }).click();
+    await page.getByRole('navigation', { name: 'قائمة الجوال' }).getByRole('link', { name: 'البودكاست', exact: true }).click();
+    await expect(page.locator('#media-podcast')).toBeInViewport();
+  });
+
   test('media types have their own sections and placeholders instead of broken downloads', async ({ page }) => {
     await openProposal(page);
     const video = page.locator('#media-video');
@@ -150,6 +175,7 @@ test.describe('Showcase smoke', () => {
     await openProposal(page);
     await page.locator('#partnership').getByRole('button', { name: /اطلب اجتماعاً تعريفياً/ }).click();
     await expect(page.locator('#fullName')).toBeFocused();
+    await expect(page.locator('#contact')).toBeInViewport();
   });
 
   test('header stays pinned to the top while scrolling', async ({ page }) => {

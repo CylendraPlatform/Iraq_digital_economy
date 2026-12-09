@@ -5,6 +5,15 @@ import { isMediaReady, siteConfig, type MediaAsset } from '../config/site';
 
 type MediaKind = 'document' | 'presentation' | 'video' | 'podcast';
 
+/** Background per block, alternating like the rest of the page so consecutive media sections read as separate. */
+const SECTION_TONE = {
+  plain: '',
+  surface: ' bg-surface border-y border-line',
+  sand: ' bg-sand/60 border-y border-line',
+} as const;
+
+type SectionTone = keyof typeof SECTION_TONE;
+
 interface MediaBlockProps {
   readonly id: string;
   readonly kind: MediaKind;
@@ -15,6 +24,7 @@ interface MediaBlockProps {
   readonly intro: string;
   readonly previewLabel: string;
   readonly downloadLabel: string;
+  readonly tone: SectionTone;
 }
 
 function StatusBadge({ asset }: { readonly asset: MediaAsset }) {
@@ -61,13 +71,13 @@ function MediaPreview({ kind, asset, title, label, icon }: {
   return <iframe title={asset.title || title} src={asset.src} className="w-full aspect-video rounded-2xl border border-line bg-white" loading="lazy" />;
 }
 
-function MediaBlock({ id, kind, asset, icon, overline, title, intro, previewLabel, downloadLabel }: MediaBlockProps) {
+function MediaBlock({ id, kind, asset, icon, overline, title, intro, previewLabel, downloadLabel, tone }: MediaBlockProps) {
   if (!asset.enabled) return null;
   const titleId = id + '-title';
   const ready = isMediaReady(asset);
 
   return (
-    <section id={id} aria-labelledby={titleId} className="section">
+    <section id={id} aria-labelledby={titleId} data-media-kind={kind} className={`section${SECTION_TONE[tone]}`}>
       <div className="container-page">
         <SectionHeader overline={overline} title={title} intro={intro} titleId={titleId} />
         <div className="grid lg:grid-cols-[1.15fr_.85fr] items-stretch gap-6">
@@ -102,6 +112,7 @@ export default function MediaCenter() {
       <MediaBlock
         id="media-video"
         kind="video"
+        tone="plain"
         asset={siteConfig.media.video}
         icon={<PlayCircle className="w-6 h-6" aria-hidden="true" />}
         overline="الفيديو التعريفي"
@@ -113,6 +124,7 @@ export default function MediaCenter() {
       <MediaBlock
         id="media-podcast"
         kind="podcast"
+        tone="surface"
         asset={siteConfig.media.podcast}
         icon={<Headphones className="w-6 h-6" aria-hidden="true" />}
         overline="البودكاست"
@@ -124,6 +136,7 @@ export default function MediaCenter() {
       <MediaBlock
         id="media-presentation"
         kind="presentation"
+        tone="sand"
         asset={siteConfig.media.presentation}
         icon={<Presentation className="w-6 h-6" aria-hidden="true" />}
         overline="العرض التقديمي"
@@ -135,6 +148,7 @@ export default function MediaCenter() {
       <MediaBlock
         id="media-document"
         kind="document"
+        tone="plain"
         asset={siteConfig.media.document}
         icon={<FileText className="w-6 h-6" aria-hidden="true" />}
         overline="وثائق المشروع"
