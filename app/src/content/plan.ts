@@ -135,33 +135,103 @@ export const PARTNERSHIP = {
   cta: 'اطلب اجتماعاً تعريفياً',
 } as const;
 
-export interface TeamMember {
-  readonly name: string;
-  readonly focus: string;
+export interface Capability {
+  readonly code: string;
+  readonly title: string;
+  readonly english: string;
   readonly summary: string;
-  readonly visible: boolean;
 }
 
+export interface PriorWork {
+  readonly name: string;
+  readonly domain: string;
+  readonly relevance: string;
+}
+
+/**
+ * Engineering capabilities and prior work (deck V2.1, slides 40–41). Institutional only:
+ * no personal names, biographies or photos, and no claim of licences or operational readiness.
+ */
 export const TEAM = {
-  overline: 'الفريق والقدرات',
-  title: 'فريق مؤسس يجمع الخبرة الرقمية والهندسية',
+  overline: 'القدرة على التنفيذ',
+  title: 'قدرات هندسية وخبرات تقنية نبني عليها',
   intro:
-    'تعرض البطاقات التالية خلفية مختصرة لأعضاء الفريق كما هي مثبتة لدينا حالياً، وتُستكمل القدرات المتخصصة (القانونية والمالية والأمنية) عبر الشركاء.',
-  members: [
+    'تستند المبادرة إلى خبرات وأعمال سابقة في تطوير الأنظمة والمنصات الرقمية، وهندسة البلوك تشين والعقود الذكية، والتداول الخوارزمي والذكاء الاصطناعي، إلى جانب أبحاث البنية التحتية الرقمية الوطنية.',
+  organisation: {
+    name: 'VENERA Technology',
+    role: 'الجهة المعدّة للمبادرة',
+    summary:
+      'تمثل فينيرا تكنولوجي الإطار الهندسي والبحثي لإعداد هذه المبادرة، بالاستناد إلى خبرات تقنية سابقة ومفاهيم معمارية قابلة للتطوير ضمن المشروعين المقترحين.',
+  },
+  capabilitiesTitle: 'القدرات الهندسية والتكنولوجية',
+  capabilities: [
     {
-      name: 'علي',
-      focus: 'تطوير المشاريع والمنصات الرقمية',
-      summary: 'خبرة في تطوير المشاريع والمنصات الرقمية، وخلفية في مشاريع البلوك تشين، منها VeneraSwap.',
-      visible: true,
+      code: '01',
+      title: 'هندسة البلوك تشين والعقود الذكية',
+      english: 'Blockchain Engineering · Smart Contracts',
+      summary: 'تطوير المنطق البرمجي للعقود الذكية والأنظمة القائمة على تقنيات البلوك تشين.',
     },
     {
-      name: 'بهاء حسين علي',
-      focus: 'الهندسة والتقنية',
-      summary: 'خبرة هندسية وتقنية عراقية تقارب 22 عاماً في قطاع الكهرباء.',
-      visible: true,
+      code: '02',
+      title: 'التداول الخوارزمي',
+      english: 'Algorithmic Trading',
+      summary: 'خبرات في تطوير ودراسة أنظمة التداول الخوارزمي وأدوات التعامل مع بيانات الأسواق.',
     },
-  ] as readonly TeamMember[],
-  note: 'تُعتمد المسميات الوظيفية النهائية لاحقاً.',
+    {
+      code: '03',
+      title: 'الذكاء الاصطناعي والتحليل',
+      english: 'Artificial Intelligence',
+      summary: 'تطوير حلول برمجية تعتمد على الذكاء الاصطناعي والتحليل والأتمتة.',
+    },
+    {
+      code: '04',
+      title: 'معمارية الأنظمة والمنصات',
+      english: 'Systems Architecture',
+      summary: 'تصميم الأنظمة الرقمية وتكاملاتها وهياكلها البرمجية القابلة للتوسع.',
+    },
+    {
+      code: '05',
+      title: 'أبحاث البنية التحتية الوطنية',
+      english: 'National Infrastructure Research',
+      summary: 'دراسات وتصوّرات تقنية حول شبكات البلوك تشين المؤسسية والبنية التحتية الرقمية الوطنية.',
+    },
+    {
+      code: '06',
+      title: 'الدراسات والإشراف على التطوير',
+      english: 'Studies · Delivery Oversight',
+      summary: 'إعداد الدراسات التقنية والتصورات المعمارية والإشراف على تطوير المشاريع الرقمية.',
+    },
+  ] as readonly Capability[],
+  priorWorkTitle: 'خبرات وأعمال سابقة يمكن البناء عليها',
+  priorWorkIntro:
+    'تشكل هذه الأعمال قاعدة تقنية وبحثية يمكن الاستفادة منها في تطوير المشروعين، مع مراعاة اختلاف المتطلبات التشغيلية والتنظيمية لكل نشاط.',
+  priorWorkLabel: 'العلاقة بالمبادرة',
+  priorWork: [
+    {
+      name: 'VeneraSwap',
+      domain: 'العقود الذكية ومنصات التداول اللامركزية',
+      relevance:
+        'خبرة في منطق التداول اللامركزي والعقود الذكية، يمكن الاستفادة منها في تصميم بعض المكونات التقنية والتكاملات المتعلقة بالمنصة العراقية للعملات المشفرة.',
+    },
+    {
+      name: 'OrbitraAI',
+      domain: 'التحليل والتداول الخوارزمي والذكاء الاصطناعي',
+      relevance:
+        'خبرات وأعمال بحثية في التحليل والتداول الخوارزمي والذكاء الاصطناعي، يمكن البناء عليها لتطوير أدوات تحليلية وخدمات احترافية مستقبلية.',
+    },
+    {
+      name: 'National Infrastructure Research',
+      domain: 'أبحاث البنية التحتية والشبكات الوطنية',
+      relevance:
+        'دراسات وتصوّرات معمارية في البنية التحتية الرقمية والشبكات الوطنية، تدعم التخطيط التقني لمشروع IraqChain وحلوله المؤسسية.',
+    },
+  ] as readonly PriorWork[],
+  priorWorkNote: 'الخبرات السابقة لا تمثل ترخيصاً ولا جاهزية تشغيلية كاملة لمنصة مركزية منظمة.',
+  readiness: {
+    title: 'استكمال الجاهزية التشغيلية والتنظيمية',
+    text:
+      'يتطلب الانتقال إلى تشغيل منصة مالية منظمة استكمال الخبرات المتخصصة في الامتثال ومكافحة غسل الأموال، والحفظ المؤسسي والسيولة، والأمن السيبراني، والتدقيق المستقل، والشؤون القانونية والمالية، وفق متطلبات الجهات المختصة.',
+  },
 } as const;
 
 export interface FaqItem {
