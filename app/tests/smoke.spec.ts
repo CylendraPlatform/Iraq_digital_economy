@@ -126,7 +126,7 @@ test.describe('Showcase smoke', () => {
     await expect(presentation).toContainText('العرض التقديمي للمشروع');
     await expect(document).toContainText('وثيقة التصوّر الأولي للمنظومة');
     for (const section of [video, podcast, presentation, document]) {
-      await expect(section.getByText('قيد الإعداد')).toBeVisible();
+      await expect(section.getByText('قيد الإعداد', { exact: true }).first()).toBeVisible();
       await expect(section.locator('a[download]')).toHaveCount(0);
     }
   });
