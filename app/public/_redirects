@@ -1,0 +1,5 @@
+/api/auth/login    /.netlify/functions/auth-login    200!
+/api/auth/session  /.netlify/functions/auth-session  200!
+/api/auth/logout   /.netlify/functions/auth-logout   200!
+/*                 /index.html                       200
+

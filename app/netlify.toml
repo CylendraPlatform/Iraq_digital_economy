@@ -1,0 +1,136 @@
+# Canonical Netlify configuration for the Iraqi crypto & blockchain ecosystem showcase.
+#
+# The repository root netlify.toml only declares `base = "app"`. Netlify then
+# changes into this directory and reads THIS file, which takes precedence. Every
+# build, redirect, header and edge function declaration belongs here and nowhere
+# else. See the root netlify.toml for the verification notes.
+#
+# Every path pattern that app/netlify/edge-functions/auth-guard.ts treats as
+# protected must be declared below, otherwise the guard never runs for that path
+# and the asset is served as a plain public file. `npm run check:netlify-config`
+# fails the build if the two ever diverge.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+  edge_functions = "netlify/edge-functions"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/proposal"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/proposal/*"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/lab"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/lab/*"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/protected/*"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/slides/*"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/visuals/*"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/audio/*"
+
+# /video/* is guarded as a whole. auth-guard.ts explicitly exempts the public
+# landing background /video/trust-hub-bg.mp4 and passes it straight through, so
+# declaring the whole prefix here does not make the landing video private.
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/video/*"
+
+# /images/* is guarded as a whole. auth-guard.ts only treats the names in its
+# SENSITIVE_IMAGES set as protected; every other image passes through, so public
+# branding images stay public.
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/images/*"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/customer-app-design.html"
+
+[[edge_functions]]
+  function = "auth-guard"
+  path = "/*.pdf"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/proposal*"
+  [headers.values]
+    Cache-Control = "private, no-store, no-cache, must-revalidate"
+    CDN-Cache-Control = "no-store"
+
+[[headers]]
+  for = "/lab*"
+  [headers.values]
+    Cache-Control = "private, no-store, no-cache, must-revalidate"
+    CDN-Cache-Control = "no-store"
+
+[[headers]]
+  for = "/protected/*"
+  [headers.values]
+    Cache-Control = "private, no-store, no-cache, must-revalidate"
+    CDN-Cache-Control = "no-store"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[redirects]]
+  from = "/api/auth/login"
+  to = "/.netlify/functions/auth-login"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/session"
+  to = "/.netlify/functions/auth-session"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/logout"
+  to = "/.netlify/functions/auth-logout"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+

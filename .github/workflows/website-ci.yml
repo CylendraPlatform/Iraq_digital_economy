@@ -1,0 +1,65 @@
+name: Website CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # package-lock.json is authored by npm 11. npm 10, which ships with Node 22,
+      # resolves one dependency differently: ipx's copy of unstorage accepts
+      # @netlify/blobs only up to ^10, so npm 10 demands a nested @netlify/blobs@10
+      # subtree that npm 11 hoists away, and `npm ci` then rejects the lock as out
+      # of sync. Pin the npm major so CI resolves the tree the same way the lock
+      # was written.
+      - name: Pin npm to the version that authors the lockfile
+        run: npm install -g npm@11
+
+      - run: npm ci
+
+      # Fast-failing repository hygiene checks.
+      - name: Check no environment secrets are committed
+        run: npm run check:secrets
+      - name: Check Netlify configuration parity
+        run: npm run check:netlify-config
+
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run validate:assets
+      - run: npm run check:seo
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:smoke
+
+      # The suite above runs against `vite preview`, where scripts/vite-auth-plugin.ts
+      # simulates the authentication layer. It passes even when netlify.toml, the
+      # Netlify Functions and the auth-guard Edge Function are all absent from the
+      # deploy, which is exactly how a broken production deploy reached the site.
+      # This step runs the same kind of assertions against the real local Netlify
+      # runtime instead. It needs no Netlify account and no production site: the
+      # dev server runs unlinked and offline against test-only credentials.
+      - name: Netlify runtime integration tests
+        run: npm run test:netlify
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: app/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore

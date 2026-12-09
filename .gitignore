@@ -1,0 +1,5 @@
+# Local Netlify folder
+.netlify
+
+# Quarantined assets/source from the previous project (never built or served)
+_legacy-madhmun/

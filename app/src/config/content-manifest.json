@@ -1,0 +1,56 @@
+{
+  "siteModeDefault": "ministry-proposal",
+  "seo": {
+    "title": "المنظومة العراقية للعملات المشفرة وتقنيات البلوك تشين — تصوّر مقترح للنقاش",
+    "description": "تصوّر عراقي متدرّج مقترح للنقاش: دراسة الإطار التنظيمي، ثم منصة تداول مركزية للعملات المشفرة خاضعة للموافقات اللازمة، ثم تطبيقات بلوك تشين تخدم أولويات العراق. المشروع قيد الدراسة ولا يمثل ترخيصاً أو موافقة حكومية.",
+    "ogImage": "/images/og-image.png"
+  },
+  "media": {
+    "document": {
+      "enabled": true,
+      "status": "preparing",
+      "title": "وثيقة التصوّر الأولي للمنظومة",
+      "src": "",
+      "downloadName": "",
+      "note": "الوثيقة قيد الإعداد، وستُتاح هنا عند اعتماد نسختها الأولى."
+    },
+    "presentation": {
+      "enabled": true,
+      "status": "preparing",
+      "title": "العرض التقديمي للمشروع",
+      "src": "",
+      "downloadName": "",
+      "note": "العرض التقديمي قيد الإعداد، وسيُعرض هنا عند توفر النسخة المعتمدة."
+    },
+    "video": {
+      "enabled": true,
+      "status": "preparing",
+      "title": "فيديو تعريفي بالمشروع",
+      "src": "",
+      "poster": "",
+      "note": "الفيديو التعريفي قيد الإعداد."
+    },
+    "heroVisual": {
+      "enabled": false,
+      "status": "preparing",
+      "type": "image",
+      "src": "",
+      "poster": "",
+      "alt": ""
+    },
+    "podcast": {
+      "enabled": false,
+      "status": "unavailable",
+      "title": "",
+      "src": "",
+      "downloadName": ""
+    }
+  },
+  "assets": {
+    "critical": [
+      "favicon.svg",
+      "images/og-image.png"
+    ],
+    "optional": []
+  }
+}

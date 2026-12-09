@@ -1,0 +1,21 @@
+# Root Netlify configuration for the Iraqi crypto & blockchain ecosystem showcase.
+#
+# THIS FILE IS DELIBERATELY MINIMAL. DO NOT ADD BUILD, REDIRECT, HEADER OR
+# EDGE FUNCTION SETTINGS HERE.
+#
+# Netlify resolves configuration in two steps: it reads this root file to learn
+# the base directory, changes into that directory, and then reads the
+# netlify.toml found there. The base-directory file wins. This was verified by
+# running `netlify build --dry` from the repository root, which reported:
+#
+#   Current directory  D:\<repo>\app
+#   Config file        D:\<repo>\app\netlify.toml
+#
+# Because of that precedence, anything declared here other than `base` is dead
+# configuration: it is silently overridden by app/netlify.toml and drifts out of
+# sync without any error. The single canonical configuration therefore lives in
+# app/netlify.toml, and `npm run check:netlify-config` enforces that this file
+# stays a base pointer only.
+
+[build]
+  base = "app"
