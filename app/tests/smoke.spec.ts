@@ -11,10 +11,10 @@ const SECTION_ORDER = [
   'value',
   'partnership',
   'team',
-  'media-video',
-  'media-podcast',
-  'media-presentation',
   'media-document',
+  'media-presentation',
+  'media-podcast',
+  'media-video',
   'faq',
   'contact',
 ];
@@ -120,10 +120,10 @@ test.describe('Showcase smoke', () => {
     await openProposal(page);
     const nav = page.getByRole('navigation', { name: 'التنقل الرئيسي' });
     const targets: ReadonlyArray<readonly [string, string]> = [
-      ['الفيديو التعريفي', '#media-video'],
-      ['البودكاست', '#media-podcast'],
-      ['العرض التقديمي', '#media-presentation'],
       ['وثيقة المشروع', '#media-document'],
+      ['العرض التقديمي', '#media-presentation'],
+      ['البودكاست', '#media-podcast'],
+      ['الفيديو التعريفي', '#media-video'],
     ];
     for (const [label, selector] of targets) {
       await nav.getByRole('button', { name: 'المزيد' }).click();

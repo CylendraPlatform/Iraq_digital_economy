@@ -110,28 +110,16 @@ export default function MediaCenter() {
   return (
     <>
       <MediaBlock
-        id="media-video"
-        kind="video"
+        id="media-document"
+        kind="document"
         tone="plain"
-        asset={siteConfig.media.video}
-        icon={<PlayCircle className="w-6 h-6" aria-hidden="true" />}
-        overline="الفيديو التعريفي"
-        title="فيديو تعريفي بالمشروع"
-        intro="يعرض هذا القسم التصوّر المرئي للمنظومة ومراحلها المقترحة."
-        previewLabel="مساحة الفيديو التعريفي"
-        downloadLabel="تحميل الفيديو"
-      />
-      <MediaBlock
-        id="media-podcast"
-        kind="podcast"
-        tone="surface"
-        asset={siteConfig.media.podcast}
-        icon={<Headphones className="w-6 h-6" aria-hidden="true" />}
-        overline="البودكاست"
-        title="بودكاست المشروع"
-        intro="مساحة مستقلة للاستماع إلى الحلقة التعريفية بالصوت."
-        previewLabel="مشغل البودكاست"
-        downloadLabel="تحميل الحلقة"
+        asset={siteConfig.media.document}
+        icon={<FileText className="w-6 h-6" aria-hidden="true" />}
+        overline="وثائق المشروع"
+        title="وثيقة التصوّر الأولي للمنظومة"
+        intro="تُعرض الوثيقة هنا عند اعتماد نسختها الأولى."
+        previewLabel="معاينة الوثيقة"
+        downloadLabel="تحميل الوثيقة"
       />
       <MediaBlock
         id="media-presentation"
@@ -146,16 +134,28 @@ export default function MediaCenter() {
         downloadLabel="تحميل العرض"
       />
       <MediaBlock
-        id="media-document"
-        kind="document"
+        id="media-podcast"
+        kind="podcast"
+        tone="surface"
+        asset={siteConfig.media.podcast}
+        icon={<Headphones className="w-6 h-6" aria-hidden="true" />}
+        overline="البودكاست"
+        title="بودكاست المشروع"
+        intro="مساحة مستقلة للاستماع إلى الحلقة التعريفية بالصوت."
+        previewLabel="مشغل البودكاست"
+        downloadLabel="تحميل الحلقة"
+      />
+      <MediaBlock
+        id="media-video"
+        kind="video"
         tone="plain"
-        asset={siteConfig.media.document}
-        icon={<FileText className="w-6 h-6" aria-hidden="true" />}
-        overline="وثائق المشروع"
-        title="وثيقة التصوّر الأولي للمنظومة"
-        intro="تُعرض الوثيقة هنا عند اعتماد نسختها الأولى."
-        previewLabel="معاينة الوثيقة"
-        downloadLabel="تحميل الوثيقة"
+        asset={siteConfig.media.video}
+        icon={<PlayCircle className="w-6 h-6" aria-hidden="true" />}
+        overline="الفيديو التعريفي"
+        title="فيديو تعريفي بالمشروع"
+        intro="يعرض هذا القسم التصوّر المرئي للمنظومة ومراحلها المقترحة."
+        previewLabel="مساحة الفيديو التعريفي"
+        downloadLabel="تحميل الفيديو"
       />
     </>
   );
