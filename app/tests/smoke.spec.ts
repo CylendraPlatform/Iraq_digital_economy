@@ -150,10 +150,65 @@ test.describe('Showcase smoke', () => {
     await expect(podcast).toContainText('بودكاست المشروع');
     await expect(presentation).toContainText('العرض التقديمي للمشروع');
     await expect(document).toContainText('وثيقة التصوّر الأولي للمنظومة');
-    for (const section of [video, podcast, presentation, document]) {
+    for (const section of [video, presentation, document]) {
       await expect(section.getByText('قيد الإعداد', { exact: true }).first()).toBeVisible();
       await expect(section.locator('a[download]')).toHaveCount(0);
     }
+  });
+
+  test('podcast section is ready with its own cover, details and topics notice', async ({ page }) => {
+    await openProposal(page);
+    const podcast = page.locator('#media-podcast');
+    await expect(podcast.getByText('متاح', { exact: true })).toBeVisible();
+    await expect(podcast.getByRole('img', { name: /غلاف/ })).toBeVisible();
+    await expect(podcast.getByRole('heading', { name: 'ما الذي ستسمعه؟' })).toBeVisible();
+    await expect(podcast.getByTestId('podcast-topics-pending')).toBeVisible();
+    const details = podcast.getByTestId('podcast-details');
+    await expect(details).toContainText('MP3');
+    await expect(details).toContainText('21.9 ميغابايت');
+    const download = podcast.getByRole('link', { name: 'تنزيل الحلقة' });
+    await expect(download).toHaveAttribute('href', '/audio/audio-iraq_digital_economy.mp3');
+    await expect(download).toHaveAttribute('download', 'iraq-crypto-blockchain-podcast.mp3');
+    const response = await page.request.get('/audio/audio-iraq_digital_economy.mp3', { headers: { Range: 'bytes=0-1023' } });
+    expect(response.status()).toBe(206);
+    expect(response.headers()['content-type']).toBe('audio/mpeg');
+  });
+
+  test('podcast player loads real duration, plays, pauses, seeks and changes volume', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openProposal(page);
+    const podcast = page.locator('#media-podcast');
+    await podcast.scrollIntoViewIfNeeded();
+    const audio = podcast.locator('audio');
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration), { timeout: 20_000 }).toBeGreaterThan(60);
+    const realDuration = await audio.evaluate((el: HTMLAudioElement) => el.duration);
+    const minutes = Math.floor(realDuration / 60);
+    const seconds = String(Math.floor(realDuration % 60)).padStart(2, '0');
+    await expect(podcast.getByTestId('podcast-total')).toHaveText(`${minutes}:${seconds}`);
+    await expect(podcast.getByTestId('podcast-details')).toContainText(`${minutes}:${seconds}`);
+
+    await audio.evaluate((el: HTMLAudioElement) => { el.muted = true; });
+    await podcast.getByRole('button', { name: 'تشغيل البودكاست' }).click();
+    await expect(podcast.getByTestId('podcast-state')).toHaveText('قيد التشغيل', { timeout: 15_000 });
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.5);
+    await podcast.getByRole('button', { name: 'إيقاف البودكاست مؤقتاً' }).click();
+    await expect(podcast.getByTestId('podcast-state')).toHaveText('متوقف مؤقتاً');
+    expect(await audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(true);
+
+    const seek = podcast.getByRole('slider', { name: 'موضع التشغيل في الحلقة' });
+    await seek.fill('600');
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => Math.round(el.currentTime))).toBe(600);
+    await expect(podcast.getByTestId('podcast-current')).toHaveText('10:00');
+    await podcast.getByRole('button', { name: 'تقديم 15 ثانية' }).click();
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => Math.round(el.currentTime))).toBe(615);
+    await podcast.getByRole('button', { name: 'رجوع 15 ثانية' }).click();
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => Math.round(el.currentTime))).toBe(600);
+
+    await podcast.getByRole('slider', { name: 'مستوى الصوت' }).fill('0.3');
+    expect(await audio.evaluate((el: HTMLAudioElement) => el.volume)).toBeCloseTo(0.3);
+    await seek.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => Math.round(el.currentTime))).not.toBe(600);
   });
 
   test('contact form validates required fields and keeps consent unchecked', async ({ page }) => {

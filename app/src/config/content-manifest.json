@@ -40,13 +40,17 @@
     },
     "podcast": {
       "enabled": true,
-      "status": "preparing",
-      "title": "بودكاست المشروع",
-      "src": "",
-      "downloadName": "",
-      "note": "البودكاست قيد الإعداد، وسيُتاح هنا عند تجهيز النسخة المعتمدة."
-    }
-  },
+      "status": "ready",
+      "title": "بودكاست المنظومة العراقية للعملات المشفرة وتقنيات البلوك تشين",
+      "src": "/audio/audio-iraq_digital_economy.mp3",
+      "downloadName": "iraq-crypto-blockchain-podcast.mp3",
+      "note": "حلقة صوتية مرافقة لعرض المشروع، تُتاح للاستماع والتنزيل ضمن الجلسة المحمية.",
+      "format": "MP3",
+      "sizeBytes": 22950198,
+      "cover": "",
+      "coverAlt": "",
+      "topics": []
+    }  },
   "assets": {
     "critical": [
       "favicon.svg",

@@ -107,11 +107,33 @@ function serveStaticFile(filePath: string, res: ServerResponse): boolean {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     const data = fs.readFileSync(filePath);
-    res.statusCode = 200;
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Content-Length', Buffer.byteLength(data));
+    res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+
+    // Byte ranges let <audio>/<video> seek, as they can on Netlify's static host.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(res.req?.headers.range ?? '');
+    if (range && (range[1] || range[2])) {
+      const size = data.length;
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start >= size || start > end) {
+        res.statusCode = 416;
+        res.setHeader('Content-Range', `bytes */${size}`);
+        res.end();
+        return true;
+      }
+      const chunk = data.subarray(start, end + 1);
+      res.statusCode = 206;
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+      res.setHeader('Content-Length', chunk.length);
+      res.end(chunk);
+      return true;
+    }
+
+    res.statusCode = 200;
+    res.setHeader('Content-Length', Buffer.byteLength(data));
     res.end(data);
     return true;
   }

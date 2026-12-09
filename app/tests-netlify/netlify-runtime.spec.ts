@@ -31,6 +31,7 @@ const PROTECTED_ASSETS = [
   '/images/ui-trust-hub.jpg',
   '/slides/slide-01.png',
   '/audio/madhmun2026.mp3',
+  '/audio/audio-iraq_digital_economy.mp3',
   '/protected/video/trust-hub-bg.mp4',
   '/protected/madhmun-investor-document.pdf',
   '/protected/slides/Madhmun-National-Network.pdf',
@@ -214,6 +215,22 @@ test.describe('Netlify runtime - protected assets', () => {
       expect(response.status(), `${asset} must be 200 for a proposal session`).toBe(200);
     }
 
+    await context.dispose();
+  });
+
+  test('the project podcast is served as audio to a proposal session only', async () => {
+    const podcast = '/audio/audio-iraq_digital_economy.mp3';
+    const anonymous = await anonymousContext();
+    expect((await anonymous.get(podcast)).status()).toBe(403);
+    await anonymous.dispose();
+
+    const context = await signedInContext('proposal');
+    const full = await context.get(podcast);
+    expect(full.status()).toBe(200);
+    expect(full.headers()['content-type']).toContain('audio/mpeg');
+    expect((await full.body()).length).toBe(22950198);
+    // Byte-range (206) replies are not asserted: `netlify dev` answers the edge rewrite with
+    // the whole file. Seeking is covered by the smoke suite and must be rechecked on a deploy.
     await context.dispose();
   });
 

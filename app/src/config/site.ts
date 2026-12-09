@@ -90,6 +90,28 @@ export const siteConfig = {
   copyrightYear: new Date().getFullYear(),
 } as const;
 
+/** Episode details shown beside the podcast player. Only verified facts belong here. */
+export interface PodcastEpisode {
+  readonly format: string;
+  readonly sizeBytes: number;
+  /** Cover photo path under public/. Empty = built-in artwork, never a borrowed image. */
+  readonly cover: string;
+  readonly coverAlt: string;
+  /** "What you'll hear" items. Taken from the episode transcript only; empty until it is reviewed. */
+  readonly topics: readonly string[];
+}
+
+function toPodcastEpisode(raw: Record<string, unknown>): PodcastEpisode {
+  const text = (key: string): string => (typeof raw[key] === 'string' ? (raw[key] as string) : '');
+  const size = typeof raw.sizeBytes === 'number' && raw.sizeBytes > 0 ? raw.sizeBytes : 0;
+  const topics = Array.isArray(raw.topics)
+    ? raw.topics.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+    : [];
+  return { format: text('format'), sizeBytes: size, cover: text('cover'), coverAlt: text('coverAlt'), topics };
+}
+
+export const podcastEpisode: PodcastEpisode = toPodcastEpisode(manifest.media.podcast);
+
 export const PARTNERSHIP_EVENT = 'iraq-crypto:open-contact';
 
 /** A media asset is shown as a real file only when enabled, marked ready and pointing to a file. */

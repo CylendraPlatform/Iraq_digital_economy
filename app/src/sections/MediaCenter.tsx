@@ -1,9 +1,11 @@
-import { Clock, Download, FileText, Headphones, PlayCircle, Presentation } from 'lucide-react';
+import { Clock, Download, FileText, PlayCircle, Presentation } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SectionHeader } from '../components/primitives';
+import PodcastSection from './PodcastSection';
 import { isMediaReady, siteConfig, type MediaAsset } from '../config/site';
 
-type MediaKind = 'document' | 'presentation' | 'video' | 'podcast';
+/** The podcast has its own richer section: see PodcastSection. */
+type MediaKind = 'document' | 'presentation' | 'video';
 
 /** Background per block, alternating like the rest of the page so consecutive media sections read as separate. */
 const SECTION_TONE = {
@@ -39,10 +41,9 @@ function StatusBadge({ asset }: { readonly asset: MediaAsset }) {
   );
 }
 
-function PlaceholderFrame({ kind, label, icon }: { readonly kind: MediaKind; readonly label: string; readonly icon: ReactNode }) {
-  const ratio = kind === 'podcast' ? 'aspect-[3/1]' : 'aspect-video';
+function PlaceholderFrame({ label, icon }: { readonly label: string; readonly icon: ReactNode }) {
   return (
-    <div className={`w-full ${ratio} rounded-2xl border border-dashed border-navy/25 grid-backdrop bg-paper flex flex-col items-center justify-center gap-3 text-subtle`} data-placeholder="media">
+    <div className={`w-full aspect-video rounded-2xl border border-dashed border-navy/25 grid-backdrop bg-paper flex flex-col items-center justify-center gap-3 text-subtle`} data-placeholder="media">
       <span className="w-14 h-14 rounded-2xl bg-teal-soft text-teal flex items-center justify-center">{icon}</span>
       <span className="text-sm">{label}</span>
     </div>
@@ -56,7 +57,7 @@ function MediaPreview({ kind, asset, title, label, icon }: {
   readonly label: string;
   readonly icon: ReactNode;
 }) {
-  if (!isMediaReady(asset)) return <PlaceholderFrame kind={kind} label={label} icon={icon} />;
+  if (!isMediaReady(asset)) return <PlaceholderFrame label={label} icon={icon} />;
 
   if (kind === 'video') {
     return (
@@ -64,9 +65,6 @@ function MediaPreview({ kind, asset, title, label, icon }: {
         متصفحك لا يدعم تشغيل الفيديو.
       </video>
     );
-  }
-  if (kind === 'podcast') {
-    return <div className="w-full min-h-44 rounded-2xl border border-line bg-paper p-6 flex items-center"><audio controls preload="metadata" aria-label={title} className="w-full" src={asset.src}>متصفحك لا يدعم تشغيل الصوت.</audio></div>;
   }
   return <iframe title={asset.title || title} src={asset.src} className="w-full aspect-video rounded-2xl border border-line bg-white" loading="lazy" />;
 }
@@ -133,18 +131,7 @@ export default function MediaCenter() {
         previewLabel="معاينة الشرائح"
         downloadLabel="تحميل العرض"
       />
-      <MediaBlock
-        id="media-podcast"
-        kind="podcast"
-        tone="surface"
-        asset={siteConfig.media.podcast}
-        icon={<Headphones className="w-6 h-6" aria-hidden="true" />}
-        overline="البودكاست"
-        title="بودكاست المشروع"
-        intro="مساحة مستقلة للاستماع إلى الحلقة التعريفية بالصوت."
-        previewLabel="مشغل البودكاست"
-        downloadLabel="تحميل الحلقة"
-      />
+      <PodcastSection className={`section${SECTION_TONE.surface}`} />
       <MediaBlock
         id="media-video"
         kind="video"
