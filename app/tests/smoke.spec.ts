@@ -156,13 +156,16 @@ test.describe('Showcase smoke', () => {
     }
   });
 
-  test('podcast section is ready with its own cover, details and topics notice', async ({ page }) => {
+  test('podcast section is ready with its own cover, details and topics', async ({ page }) => {
     await openProposal(page);
     const podcast = page.locator('#media-podcast');
     await expect(podcast.getByText('متاح', { exact: true })).toBeVisible();
     await expect(podcast.getByRole('img', { name: /غلاف/ })).toBeVisible();
     await expect(podcast.getByRole('heading', { name: 'ما الذي ستسمعه؟' })).toBeVisible();
-    await expect(podcast.getByTestId('podcast-topics-pending')).toBeVisible();
+    const topics = podcast.getByTestId('podcast-topics').getByRole('listitem');
+    await expect(topics).toHaveCount(7);
+    await expect(topics.first()).toContainText('مؤشر نشاط العملات المشفرة');
+    await expect(podcast.getByTestId('podcast-topics-pending')).toHaveCount(0);
     const details = podcast.getByTestId('podcast-details');
     await expect(details).toContainText('MP3');
     await expect(details).toContainText('21.9 ميغابايت');
