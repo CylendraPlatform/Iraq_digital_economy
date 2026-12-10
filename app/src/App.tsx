@@ -7,6 +7,7 @@ import MediaCenter from './sections/MediaCenter';
 import FaqSection from './sections/FaqSection';
 import ContactSection from './sections/ContactSection';
 import Footer from './sections/Footer';
+import MobileBottomNav, { BOTTOM_NAV_SPACE } from './components/MobileBottomNav';
 import SeoHead from './components/SeoHead';
 import WatermarkOverlay from './components/auth/WatermarkOverlay';
 import AudienceWindow from './features/presentation/AudienceWindow';
@@ -24,7 +25,7 @@ export default function App() {
   }
 
   return (
-    <div dir="rtl" lang="ar" className="min-h-[100dvh] bg-paper text-ink">
+    <div dir="rtl" lang="ar" className={`min-h-[100dvh] bg-paper text-ink ${BOTTOM_NAV_SPACE}`}>
       <SeoHead />
       <WatermarkOverlay />
       <Header />
@@ -44,6 +45,7 @@ export default function App() {
         <ContactSection />
       </main>
       <Footer />
+      <MobileBottomNav />
     </div>
   );
 }

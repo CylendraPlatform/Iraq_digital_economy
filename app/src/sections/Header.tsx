@@ -1,29 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useActiveSection } from '../hooks/useActiveSection';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { BrandMark } from '../components/primitives';
 import SessionHeaderControls from '../components/auth/SessionHeaderControls';
 import { PRIMARY_NAV, SECONDARY_NAV } from '../content/story';
 import { openPartnershipForm, PROPOSAL_WATERMARK, scrollToSection, siteConfig } from '../config/site';
-
-function useActiveSection(ids: readonly string[]): string {
-  const [active, setActive] = useState('');
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting);
-        if (visible.length > 0) setActive(visible[0].target.id);
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    for (const id of ids) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
-    return () => observer.disconnect();
-  }, [ids]);
-  return active;
-}
 
 const ALL_IDS = [...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => item.id);
 
