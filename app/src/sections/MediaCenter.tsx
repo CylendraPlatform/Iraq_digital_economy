@@ -1,12 +1,13 @@
-import { Clock, Download, FileText, PlayCircle } from 'lucide-react';
+import { Clock, Download, PlayCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SectionHeader } from '../components/primitives';
+import DocumentsSection from './DocumentsSection';
 import PodcastSection from './PodcastSection';
 import PresentationSection from '../features/presentation/PresentationSection';
 import { isMediaReady, siteConfig, type MediaAsset } from '../config/site';
 
-/** The podcast and the presentation have their own richer sections: see PodcastSection and PresentationSection. */
-type MediaKind = 'document' | 'video';
+/** Documents, the podcast and the presentation have their own richer sections: see DocumentsSection, PodcastSection and PresentationSection. */
+type MediaKind = 'video';
 
 /** Background per block, alternating like the rest of the page so consecutive media sections read as separate. */
 const SECTION_TONE = {
@@ -60,14 +61,11 @@ function MediaPreview({ kind, asset, title, label, icon }: {
 }) {
   if (!isMediaReady(asset)) return <PlaceholderFrame label={label} icon={icon} />;
 
-  if (kind === 'video') {
-    return (
-      <video controls preload="metadata" poster={asset.poster || undefined} className="w-full aspect-video rounded-2xl bg-navy" src={asset.src}>
-        متصفحك لا يدعم تشغيل الفيديو.
-      </video>
-    );
-  }
-  return <iframe title={asset.title || title} src={asset.src} className="w-full aspect-video rounded-2xl border border-line bg-white" loading="lazy" />;
+  return (
+    <video controls preload="metadata" poster={asset.poster || undefined} title={asset.title || title} data-kind={kind} className="w-full aspect-video rounded-2xl bg-navy" src={asset.src}>
+      متصفحك لا يدعم تشغيل الفيديو.
+    </video>
+  );
 }
 
 function MediaBlock({ id, kind, asset, icon, overline, title, intro, previewLabel, downloadLabel, tone }: MediaBlockProps) {
@@ -108,18 +106,7 @@ export default function MediaCenter() {
 
   return (
     <>
-      <MediaBlock
-        id="media-document"
-        kind="document"
-        tone="plain"
-        asset={siteConfig.media.document}
-        icon={<FileText className="w-6 h-6" aria-hidden="true" />}
-        overline="وثائق المشروع"
-        title="وثيقة التصوّر الأولي للمنظومة"
-        intro="تُعرض الوثيقة هنا عند اعتماد نسختها الأولى."
-        previewLabel="معاينة الوثيقة"
-        downloadLabel="تحميل الوثيقة"
-      />
+      <DocumentsSection />
       <PresentationSection />
       <PodcastSection className={`section${SECTION_TONE.surface}`} />
       <MediaBlock

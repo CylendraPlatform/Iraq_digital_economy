@@ -162,6 +162,7 @@ export default async (request: Request, context: EdgeContext) => {
     pathname.startsWith('/audio/') ||
     (pathname.startsWith('/video/') && pathname !== '/video/trust-hub-bg.mp4') ||
     pathname.startsWith('/visuals/') ||
+    pathname.startsWith('/documentations/') ||
     pathname.endsWith('.pdf') ||
     pathname === '/customer-app-design.html';
 
@@ -233,12 +234,13 @@ export default async (request: Request, context: EdgeContext) => {
       return response;
     }
 
-    // 4D. /protected/slides/, /protected/audio/, /protected/video/, /protected/visuals/, *.pdf
+    // 4D. /protected/slides/, /protected/audio/, /protected/video/, /protected/visuals/, /protected/documentations/, *.pdf
     if (
       pathname.startsWith('/protected/slides/') ||
       pathname.startsWith('/protected/audio/') ||
       pathname.startsWith('/protected/video/') ||
       pathname.startsWith('/protected/visuals/') ||
+      pathname.startsWith('/protected/documentations/') ||
       pathname.endsWith('.pdf') ||
       pathname === '/protected/customer-app-design.html'
     ) {

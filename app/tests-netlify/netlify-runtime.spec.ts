@@ -218,12 +218,14 @@ test.describe('Netlify runtime - protected assets', () => {
     await context.dispose();
   });
 
-  test('the investment deck (slides with spaces in their names, thumbnails, PDF) is served to a proposal session only', async () => {
+  test('the investment deck (slides with spaces in their names, thumbnails, PDF) and the investment study are served to a proposal session only', async () => {
     const deck = [
       `/slides/${encodeURIComponent('slide (1).jpg')}`,
       `/slides/${encodeURIComponent('slide (44).jpg')}`,
       '/slides/thumbs/slide-01.webp',
       '/slides/presentation.pdf',
+      '/documentations/Iraq_Digital_Economy_AR.pdf',
+      encodeURI('/documentations/المخطط المعماري والهندسي والتنفيذي — V1.1.pdf'),
     ];
     const anonymous = await anonymousContext();
     for (const asset of deck) {

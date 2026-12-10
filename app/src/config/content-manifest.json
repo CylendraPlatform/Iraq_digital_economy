@@ -8,11 +8,20 @@
   "media": {
     "document": {
       "enabled": true,
-      "status": "preparing",
-      "title": "وثيقة التصوّر الأولي للمنظومة",
-      "src": "",
-      "downloadName": "",
-      "note": "الوثيقة قيد الإعداد، وستُتاح هنا عند اعتماد نسختها الأولى."
+      "status": "ready",
+      "title": "الوثيقة الاستثمارية",
+      "src": "/documentations/Iraq_Digital_Economy_AR.pdf",
+      "downloadName": "iraq-digital-economy-strategic-investment-study.pdf",
+      "sizeBytes": 708729,
+      "note": "دراسة الاستثمار الاستراتيجي بصيغة PDF، 40 صفحة."
+    },
+    "blueprint": {
+      "enabled": true,
+      "status": "ready",
+      "title": "المخطط المعماري والتقني",
+      "src": "/documentations/المخطط المعماري والهندسي والتنفيذي — V1.1.pdf",
+      "downloadName": "iraq-digital-economy-technical-architecture-blueprint-v1.1.pdf",
+      "note": "المخطط المعماري والهندسي والتنفيذي، الإصدار 1.1، بصيغة PDF، 33 صفحة."
     },
     "presentation": {
       "enabled": true,
@@ -48,8 +57,9 @@
       "note": "حلقة صوتية مرافقة لعرض المشروع، تُتاح للاستماع والتنزيل ضمن الجلسة المحمية.",
       "format": "MP3",
       "sizeBytes": 22950198,
-      "cover": "",
-      "coverAlt": "",
+      "description": "حوار صوتي حول مؤشر نشاط العملات المشفرة المرتبط بالعراق، واقتصاد المنصات، والحاجة إلى كيان محلي منظّم، والمراحل المقترحة للمنصة وشبكة البلوك تشين المؤسسية، وصولاً إلى رؤية عام 2035.",
+      "cover": "/images/podcast.png",
+      "coverAlt": "صورة غلاف الحلقة: رجل وامرأة في جلسة حوار مهنية داخل استوديو تسجيل، أمام كلٍّ منهما ميكروفون.",
       "topics": [
         "مؤشر نشاط العملات المشفرة المرتبط بالعراق: ماذا يعني هذا المؤشر، ولماذا لا يُقرأ على أنه خسائر أو أموال خرجت من البلد.",
         "اقتصاد المنصات: كيف تبني المنصات قيمتها من تنظيم السوق وتقديم الخدمات، لا من المضاربة، مع أمثلة من تجارب دولية.",
@@ -64,6 +74,9 @@
   "assets": {
     "critical": [
       "favicon.svg",
+      "favicon-32.png",
+      "images/brand-mark.png",
+      "images/apple-touch-icon.png",
       "images/og-image.png"
     ],
     "optional": []

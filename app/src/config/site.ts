@@ -78,6 +78,7 @@ export const siteConfig = {
   seo: manifest.seo,
   media: {
     document: toMediaAsset(manifest.media.document),
+    blueprint: toMediaAsset(manifest.media.blueprint),
     presentation: toMediaAsset(manifest.media.presentation),
     video: toMediaAsset(manifest.media.video),
     heroVisual: toMediaAsset(manifest.media.heroVisual),
@@ -94,6 +95,8 @@ export const siteConfig = {
 export interface PodcastEpisode {
   readonly format: string;
   readonly sizeBytes: number;
+  /** Short episode summary, written from the transcript topics only. */
+  readonly description: string;
   /** Cover photo path under public/. Empty = built-in artwork, never a borrowed image. */
   readonly cover: string;
   readonly coverAlt: string;
@@ -107,7 +110,7 @@ function toPodcastEpisode(raw: Record<string, unknown>): PodcastEpisode {
   const topics = Array.isArray(raw.topics)
     ? raw.topics.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
     : [];
-  return { format: text('format'), sizeBytes: size, cover: text('cover'), coverAlt: text('coverAlt'), topics };
+  return { format: text('format'), sizeBytes: size, description: text('description'), cover: text('cover'), coverAlt: text('coverAlt'), topics };
 }
 
 export const podcastEpisode: PodcastEpisode = toPodcastEpisode(manifest.media.podcast);

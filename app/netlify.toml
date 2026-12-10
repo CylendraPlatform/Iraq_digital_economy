@@ -46,6 +46,10 @@
 
 [[edge_functions]]
   function = "auth-guard"
+  path = "/documentations/*"
+
+[[edge_functions]]
+  function = "auth-guard"
   path = "/audio/*"
 
 # /video/* is guarded as a whole. auth-guard.ts explicitly exempts the public

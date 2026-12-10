@@ -5,14 +5,6 @@ import { isMediaReady, podcastEpisode, siteConfig } from '../config/site';
 
 const SKIP_SECONDS = 15;
 const DEFAULT_VOLUME = 0.8;
-/**
- * Fixed heights for a decorative strip. It is coloured by playback progress only and is
- * hidden from assistive tech: it is not generated from the audio and is not a waveform.
- */
-const DECOR_BARS = [
-  0.35, 0.6, 0.45, 0.8, 0.55, 0.7, 0.4, 0.9, 0.65, 0.5, 0.75, 0.45, 0.85, 0.6, 0.4, 0.7, 0.55, 0.95, 0.5, 0.65,
-  0.4, 0.8, 0.6, 0.45, 0.75, 0.55, 0.9, 0.5, 0.7, 0.4, 0.6, 0.85, 0.45, 0.65, 0.55, 0.75, 0.4, 0.7, 0.5, 0.6,
-];
 
 type PlayerState = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'error';
 
@@ -157,7 +149,7 @@ function PodcastPlayer({ src, downloadName, duration, onDuration }: PlayerProps)
   const iconButton = 'w-11 h-11 rounded-full border border-line text-navy flex items-center justify-center hover:border-teal hover:text-teal disabled:opacity-40';
 
   return (
-    <div className="mt-6" data-testid="podcast-player">
+    <div className="mt-7" data-testid="podcast-player">
       <audio
         ref={audioRef}
         src={src}
@@ -172,14 +164,9 @@ function PodcastPlayer({ src, downloadName, duration, onDuration }: PlayerProps)
         onError={() => setState('error')}
       />
 
-      <div className="flex h-12 items-center gap-[3px]" aria-hidden="true" data-decorative="progress-strip">
-        {DECOR_BARS.map((height, index) => (
-          <span
-            key={index}
-            className={`flex-1 rounded-full transition-colors ${index / DECOR_BARS.length < progress ? 'bg-teal' : 'bg-teal/20'}`}
-            style={{ height: `${height * 100}%` }}
-          />
-        ))}
+      {/* Plain progress bar from currentTime / duration. No waveform is drawn: none is derived from the audio. */}
+      <div className="h-1.5 rounded-full bg-teal/15 overflow-hidden" aria-hidden="true" data-testid="podcast-progress">
+        <span className="block h-full bg-teal transition-[width]" style={{ width: `${progress * 100}%` }} />
       </div>
 
       <label htmlFor={seekId} className="sr-only">موضع التشغيل في الحلقة</label>
@@ -266,45 +253,51 @@ export default function PodcastSection({ className }: PodcastSectionProps) {
           titleId={titleId}
         />
 
-        <div className="grid lg:grid-cols-2 gap-6 lg:gap-10 items-start">
-          <article className="card overflow-hidden" aria-label="الحلقة ومشغّل الصوت">
-            <div className="relative aspect-video bg-navy">
-              {podcastEpisode.cover ? (
-                <img src={podcastEpisode.cover} alt={podcastEpisode.coverAlt} className="w-full h-full object-cover" loading="lazy" />
-              ) : (
-                <CoverArtwork />
-              )}
-              <div className="absolute top-3 inset-x-3 flex items-start justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-teal px-3 py-1 text-xs font-bold text-white">
-                  <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
-                  بودكاست
+        <article className="card overflow-hidden grid lg:grid-cols-[1.05fr_1fr]" aria-label="الحلقة ومشغّل الصوت" data-testid="podcast-episode">
+          <figure className="relative aspect-video lg:aspect-auto lg:min-h-full bg-navy" data-testid="podcast-cover">
+            {podcastEpisode.cover ? (
+              <img src={podcastEpisode.cover} alt={podcastEpisode.coverAlt} className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />
+            ) : (
+              <CoverArtwork />
+            )}
+            <div className="absolute top-3 inset-x-3 flex items-start justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal px-3 py-1 text-xs font-bold text-white shadow">
+                <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
+                بودكاست
+              </span>
+              {knownDuration && (
+                <span className="rounded-full bg-navy/85 px-3 py-1 text-xs font-bold text-white tabular-nums shadow" dir="ltr">
+                  {formatTime(duration)}
                 </span>
-                {knownDuration && (
-                  <span className="rounded-full bg-navy/80 px-3 py-1 text-xs font-bold text-white tabular-nums" dir="ltr">
-                    {formatTime(duration)}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="p-5 sm:p-7">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-lg sm:text-xl font-bold text-navy leading-8">{asset.title || 'بودكاست المشروع'}</h3>
-                <StatusPill ready={ready} />
-              </div>
-              {asset.note && <p className="mt-2 text-subtle leading-8">{asset.note}</p>}
-
-              {ready ? (
-                <PodcastPlayer src={asset.src} downloadName={asset.downloadName} duration={duration} onDuration={setDuration} />
-              ) : (
-                <div className="mt-6 aspect-[3/1] rounded-2xl border border-dashed border-navy/25 grid-backdrop bg-paper flex flex-col items-center justify-center gap-3 text-subtle" data-placeholder="media">
-                  <Headphones className="w-8 h-8 text-teal" aria-hidden="true" />
-                  <span className="text-sm">مشغّل البودكاست</span>
-                </div>
               )}
             </div>
-          </article>
+          </figure>
 
+          <div className="p-5 sm:p-8 border-t-4 lg:border-t-0 lg:border-s-4 border-teal">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-sm font-bold text-teal">حلقة صوتية</p>
+              <StatusPill ready={ready} />
+            </div>
+            <h3 className="mt-2 text-xl sm:text-2xl font-extrabold text-navy leading-[1.6]">{asset.title || 'بودكاست المشروع'}</h3>
+            {podcastEpisode.description && <p className="mt-3 text-ink/80 leading-8">{podcastEpisode.description}</p>}
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="معلومات الملف">
+              <li className="rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold text-navy tabular-nums" dir="ltr">{knownDuration ? formatTime(duration) : '—'}</li>
+              {podcastEpisode.format && <li className="rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold text-navy">{podcastEpisode.format}</li>}
+              {podcastEpisode.sizeBytes > 0 && <li className="rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold text-navy">{formatMegabytes(podcastEpisode.sizeBytes)}</li>}
+            </ul>
+
+            {ready ? (
+              <PodcastPlayer src={asset.src} downloadName={asset.downloadName} duration={duration} onDuration={setDuration} />
+            ) : (
+              <div className="mt-6 aspect-[3/1] rounded-2xl border border-dashed border-navy/25 grid-backdrop bg-paper flex flex-col items-center justify-center gap-3 text-subtle" data-placeholder="media">
+                <Headphones className="w-8 h-8 text-teal" aria-hidden="true" />
+                <span className="text-sm">مشغّل البودكاست</span>
+              </div>
+            )}
+          </div>
+        </article>
+
+        <div className="mt-8 grid lg:grid-cols-[1.5fr_1fr] gap-6 lg:gap-10 items-start">
           <div>
             <h3 className="text-xl font-bold text-navy">ما الذي ستسمعه؟</h3>
             {podcastEpisode.topics.length > 0 ? (
@@ -321,14 +314,17 @@ export default function PodcastSection({ className }: PodcastSectionProps) {
                 تُضاف محاور الحلقة هنا بعد مراجعة نصّها المكتوب. لم تُعتمد قائمة المحاور بعد، لذلك لا نعرض محاور غير موثّقة.
               </p>
             )}
+          </div>
 
-            <h3 className="mt-8 text-xl font-bold text-navy">تفاصيل الحلقة</h3>
-            <dl className="mt-4 card divide-y divide-line" data-testid="podcast-details">
+          <div>
+            <h3 className="text-xl font-bold text-navy">تفاصيل الحلقة</h3>
+            <dl className="mt-5 card divide-y divide-line" data-testid="podcast-details">
               <DetailRow label="المدة" value={knownDuration ? formatTime(duration) : '—'} ltr />
               {podcastEpisode.format && <DetailRow label="صيغة الملف" value={podcastEpisode.format} />}
               {podcastEpisode.sizeBytes > 0 && <DetailRow label="حجم الملف" value={formatMegabytes(podcastEpisode.sizeBytes)} />}
               <DetailRow label="الإتاحة" value={ready ? 'استماع وتنزيل ضمن الجلسة المحمية' : 'قيد الإعداد'} />
             </dl>
+            {asset.note && <p className="mt-3 text-sm text-subtle leading-7">{asset.note}</p>}
           </div>
         </div>
       </div>

@@ -83,7 +83,7 @@ const publicDir = path.join(rootDir, 'public');
 const rootPdfs = fs.existsSync(publicDir)
   ? fs.readdirSync(publicDir).filter((name) => name.toLowerCase().endsWith('.pdf'))
   : [];
-for (const item of ['slides', 'audio', 'video', 'visuals', ...rootPdfs]) {
+for (const item of ['slides', 'audio', 'video', 'visuals', 'documentations', ...rootPdfs]) {
   const srcPath = path.join(publicDir, item);
   const destPath = path.join(protectedDir, item);
   if (fs.existsSync(srcPath)) {

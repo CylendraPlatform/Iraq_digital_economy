@@ -149,13 +149,13 @@ test.describe('Showcase smoke', () => {
     await expect(video).toContainText('فيديو تعريفي بالمشروع');
     await expect(podcast).toContainText('بودكاست المشروع');
     await expect(presentation).toContainText('استعرض العرض الاستثماري للمشروع');
-    await expect(document).toContainText('وثيقة التصوّر الأولي للمنظومة');
+    await expect(document).toContainText('الوثيقة الاستثمارية');
     // The presentation is ready: its own viewer section (tests/presentation.spec.ts) offers the real PDF.
     await expect(presentation.locator('a[download]')).toHaveAttribute('href', '/slides/presentation.pdf');
-    for (const section of [video, document]) {
-      await expect(section.getByText('قيد الإعداد', { exact: true }).first()).toBeVisible();
-      await expect(section.locator('a[download]')).toHaveCount(0);
-    }
+    // The investment study and the technical blueprint are both real PDFs (tests/documents.spec.ts).
+    await expect(document.locator('a[download]')).toHaveCount(2);
+    await expect(video.getByText('قيد الإعداد', { exact: true }).first()).toBeVisible();
+    await expect(video.locator('a[download]')).toHaveCount(0);
   });
 
   test('podcast section is ready with its own cover, details and topics', async ({ page }) => {

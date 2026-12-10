@@ -325,6 +325,7 @@ function createAuthMiddleware(isProductionPreview = false, devServer?: ViteDevSe
         pathname.startsWith('/audio/') ||
         (pathname.startsWith('/video/') && pathname !== '/video/trust-hub-bg.mp4') ||
         pathname.startsWith('/visuals/') ||
+        pathname.startsWith('/documentations/') ||
         pathname.endsWith('.pdf') ||
         pathname === '/customer-app-design.html';
 
@@ -371,6 +372,7 @@ function createAuthMiddleware(isProductionPreview = false, devServer?: ViteDevSe
           pathname.startsWith('/protected/audio/') ||
           pathname.startsWith('/protected/video/') ||
           pathname.startsWith('/protected/visuals/') ||
+          pathname.startsWith('/protected/documentations/') ||
           pathname.endsWith('.pdf') ||
           pathname === '/protected/customer-app-design.html'
         ) {
