@@ -95,15 +95,18 @@ test.describe('Mobile bottom navigation', () => {
 
   test('page reserves space so the bar never covers the end of the page', async ({ page }) => {
     const nav = await openProposal(page, 390, 844);
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const bar = await nav.boundingBox();
-    const lastFooterLine = await page.locator('footer').evaluate((footer) => {
+    const barHeight = (await nav.boundingBox())?.height ?? 0;
+    expect(barHeight).toBeGreaterThan(0);
+    // Measured in document coordinates, so it does not depend on where the page is scrolled: when scrolled to
+    // the very end, the last bar-height of the page sits under the bar and must hold no footer content.
+    const layout = await page.locator('footer').evaluate((footer) => {
       const nodes = Array.from(footer.querySelectorAll('p, a, li, span')).filter((node) => (node as HTMLElement).offsetParent !== null);
-      return Math.max(...nodes.map((node) => node.getBoundingClientRect().bottom));
+      const lastLine = Math.max(...nodes.map((node) => node.getBoundingClientRect().bottom)) + window.scrollY;
+      return { lastLine, pageEnd: document.documentElement.scrollHeight };
     });
-    expect(lastFooterLine).toBeLessThanOrEqual((bar?.y ?? 0) + 0.5);
+    expect(layout.lastLine).toBeLessThanOrEqual(layout.pageEnd - barHeight + 0.5);
     const padding = await page.locator('#root > div').first().evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom));
-    expect(padding).toBeGreaterThanOrEqual(bar?.height ?? 0);
+    expect(padding).toBeGreaterThanOrEqual(barHeight);
   });
 
   test('hidden on desktop and tablet; desktop navigation unchanged', async ({ page }) => {

@@ -307,7 +307,8 @@ test.describe('Presentation presenter mode', () => {
     await expect(page.getByTestId('speaker-notes-text')).toContainText(firstNoteLine(31));
     const notesChunkRequests: string[] = [];
     context.on('request', (request) => {
-      if (request.frame().page() !== page && /speaker-notes/.test(request.url())) notesChunkRequests.push(request.url());
+      // URL first: request.frame() throws for the popup's own navigation request (issued before its frame exists).
+      if (/speaker-notes/.test(request.url()) && request.frame().page() !== page) notesChunkRequests.push(request.url());
     });
     const [audience] = await Promise.all([context.waitForEvent('page'), page.getByTestId('open-audience').click()]);
     await audience.waitForLoadState();
