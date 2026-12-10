@@ -1,99 +1,126 @@
-import { Clock, Download, FileText, PlayCircle, Presentation } from 'lucide-react';
+import { Clock, Download, PlayCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SectionHeader } from '../components/primitives';
+import DocumentsSection from './DocumentsSection';
+import PodcastSection from './PodcastSection';
+import PresentationSection from '../features/presentation/PresentationSection';
 import { isMediaReady, siteConfig, type MediaAsset } from '../config/site';
+
+/** Documents, the podcast and the presentation have their own richer sections: see DocumentsSection, PodcastSection and PresentationSection. */
+type MediaKind = 'video';
+
+/** Background per block, alternating like the rest of the page so consecutive media sections read as separate. */
+const SECTION_TONE = {
+  plain: '',
+  surface: ' bg-surface border-y border-line',
+  sand: ' bg-sand/60 border-y border-line',
+} as const;
+
+type SectionTone = keyof typeof SECTION_TONE;
+
+interface MediaBlockProps {
+  readonly id: string;
+  readonly kind: MediaKind;
+  readonly asset: MediaAsset;
+  readonly icon: ReactNode;
+  readonly overline: string;
+  readonly title: string;
+  readonly intro: string;
+  readonly previewLabel: string;
+  readonly downloadLabel: string;
+  readonly tone: SectionTone;
+}
 
 function StatusBadge({ asset }: { readonly asset: MediaAsset }) {
   const ready = isMediaReady(asset);
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${ready ? 'bg-teal-soft text-teal' : 'bg-caution-soft text-caution'}`}>
+    <span className={ready
+      ? 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-teal-soft text-teal'
+      : 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-caution-soft text-caution'}>
       {!ready && <Clock className="w-3.5 h-3.5" aria-hidden="true" />}
       {ready ? 'متاح' : 'قيد الإعداد'}
     </span>
   );
 }
 
-interface MediaCardProps {
-  readonly asset: MediaAsset;
-  readonly icon: ReactNode;
-  readonly fallbackTitle: string;
-  readonly children?: ReactNode;
-  readonly downloadLabel: string;
-}
-
-function MediaCard({ asset, icon, fallbackTitle, children, downloadLabel }: MediaCardProps) {
-  const ready = isMediaReady(asset);
-  return (
-    <article className="card p-6 flex flex-col">
-      <div className="flex items-start justify-between gap-3">
-        <span className="w-11 h-11 rounded-xl bg-navy text-white flex items-center justify-center">{icon}</span>
-        <StatusBadge asset={asset} />
-      </div>
-      <h3 className="mt-4 text-lg font-bold text-navy">{asset.title || fallbackTitle}</h3>
-      <div className="mt-4 flex-1">{children}</div>
-      {ready ? (
-        <a href={asset.src} download={asset.downloadName || true} className="btn btn-outline mt-5">
-          <Download className="w-4 h-4" aria-hidden="true" />
-          {downloadLabel}
-        </a>
-      ) : (
-        <p className="mt-5 text-sm text-subtle leading-7">{asset.note || 'سيُتاح عند اعتماد النسخة النهائية.'}</p>
-      )}
-    </article>
-  );
-}
-
 function PlaceholderFrame({ label, icon }: { readonly label: string; readonly icon: ReactNode }) {
   return (
-    <div className="aspect-video rounded-xl border border-dashed border-navy/25 grid-backdrop bg-paper flex flex-col items-center justify-center gap-2 text-subtle" data-placeholder="media">
-      {icon}
+    <div className={`w-full aspect-video rounded-2xl border border-dashed border-navy/25 grid-backdrop bg-paper flex flex-col items-center justify-center gap-3 text-subtle`} data-placeholder="media">
+      <span className="w-14 h-14 rounded-2xl bg-teal-soft text-teal flex items-center justify-center">{icon}</span>
       <span className="text-sm">{label}</span>
     </div>
   );
 }
 
-export default function MediaCenter() {
-  const { document, presentation, video } = siteConfig.media;
-  const cards = [document, presentation, video].filter((asset) => asset.enabled);
-  if (!siteConfig.features.showMediaCenter || cards.length === 0) return null;
+function MediaPreview({ kind, asset, title, label, icon }: {
+  readonly kind: MediaKind;
+  readonly asset: MediaAsset;
+  readonly title: string;
+  readonly label: string;
+  readonly icon: ReactNode;
+}) {
+  if (!isMediaReady(asset)) return <PlaceholderFrame label={label} icon={icon} />;
 
   return (
-    <section id="media" aria-labelledby="media-title" className="section">
+    <video controls preload="metadata" poster={asset.poster || undefined} title={asset.title || title} data-kind={kind} className="w-full aspect-video rounded-2xl bg-navy" src={asset.src}>
+      متصفحك لا يدعم تشغيل الفيديو.
+    </video>
+  );
+}
+
+function MediaBlock({ id, kind, asset, icon, overline, title, intro, previewLabel, downloadLabel, tone }: MediaBlockProps) {
+  if (!asset.enabled) return null;
+  const titleId = id + '-title';
+  const ready = isMediaReady(asset);
+
+  return (
+    <section id={id} aria-labelledby={titleId} data-media-kind={kind} className={`section${SECTION_TONE[tone]}`}>
       <div className="container-page">
-        <SectionHeader
-          overline="الوثائق والعرض"
-          title="مواد المشروع"
-          intro="تُضاف هنا الوثيقة والعرض التقديمي والفيديو التعريفي عند اعتماد نسخها. لا تُعرض أي ملفات قبل جاهزيتها."
-          titleId="media-title"
-        />
-        <div className="grid md:grid-cols-3 gap-5">
-          {document.enabled && (
-            <MediaCard asset={document} icon={<FileText className="w-5 h-5" aria-hidden="true" />} fallbackTitle="وثيقة المشروع" downloadLabel="تحميل الوثيقة">
-              <PlaceholderFrame label="معاينة الوثيقة" icon={<FileText className="w-8 h-8" aria-hidden="true" />} />
-            </MediaCard>
-          )}
-          {presentation.enabled && (
-            <MediaCard asset={presentation} icon={<Presentation className="w-5 h-5" aria-hidden="true" />} fallbackTitle="العرض التقديمي" downloadLabel="تحميل العرض">
-              {isMediaReady(presentation) ? (
-                <iframe title={presentation.title || 'العرض التقديمي'} src={presentation.src} className="w-full aspect-video rounded-xl border border-line" loading="lazy" />
-              ) : (
-                <PlaceholderFrame label="معاينة الشرائح" icon={<Presentation className="w-8 h-8" aria-hidden="true" />} />
-              )}
-            </MediaCard>
-          )}
-          {video.enabled && (
-            <MediaCard asset={video} icon={<PlayCircle className="w-5 h-5" aria-hidden="true" />} fallbackTitle="الفيديو التعريفي" downloadLabel="تحميل الفيديو">
-              {isMediaReady(video) ? (
-                <video controls preload="metadata" poster={video.poster || undefined} className="w-full aspect-video rounded-xl bg-navy" src={video.src}>
-                  متصفحك لا يدعم تشغيل الفيديو.
-                </video>
-              ) : (
-                <PlaceholderFrame label="إطار الفيديو" icon={<PlayCircle className="w-8 h-8" aria-hidden="true" />} />
-              )}
-            </MediaCard>
-          )}
+        <SectionHeader overline={overline} title={title} intro={intro} titleId={titleId} />
+        <div className="grid lg:grid-cols-[1.15fr_.85fr] items-stretch gap-6">
+          <div className="card p-3 sm:p-5 flex items-center">
+            <MediaPreview kind={kind} asset={asset} title={title} label={previewLabel} icon={icon} />
+          </div>
+          <article className="card p-6 sm:p-8 flex flex-col justify-center">
+            <div className="flex items-start justify-between gap-4">
+              <span className="w-12 h-12 rounded-2xl bg-navy text-white flex items-center justify-center">{icon}</span>
+              <StatusBadge asset={asset} />
+            </div>
+            <h3 className="mt-5 text-xl font-bold text-navy">{asset.title || title}</h3>
+            <p className="mt-3 text-subtle leading-8">{ready ? intro : asset.note || 'سيُتاح هذا المحتوى عند اعتماد نسخته النهائية.'}</p>
+            {ready && (
+              <a href={asset.src} download={asset.downloadName || true} className="btn btn-outline mt-6 self-start">
+                <Download className="w-4 h-4" aria-hidden="true" />
+                {downloadLabel}
+              </a>
+            )}
+          </article>
         </div>
       </div>
     </section>
+  );
+}
+
+export default function MediaCenter() {
+  if (!siteConfig.features.showMediaCenter) return null;
+
+  return (
+    <>
+      <DocumentsSection />
+      <PresentationSection />
+      <PodcastSection className={`section${SECTION_TONE.surface}`} />
+      <MediaBlock
+        id="media-video"
+        kind="video"
+        tone="plain"
+        asset={siteConfig.media.video}
+        icon={<PlayCircle className="w-6 h-6" aria-hidden="true" />}
+        overline="الفيديو التعريفي"
+        title="فيديو تعريفي بالمشروع"
+        intro="يعرض هذا القسم التصوّر المرئي للمنظومة ومراحلها المقترحة."
+        previewLabel="مساحة الفيديو التعريفي"
+        downloadLabel="تحميل الفيديو"
+      />
+    </>
   );
 }

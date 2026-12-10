@@ -32,7 +32,10 @@ export const SECONDARY_NAV: readonly NavLink[] = [
   { id: 'operating-model', label: 'النموذج التشغيلي' },
   { id: 'value', label: 'القيمة لأصحاب المصلحة' },
   { id: 'team', label: 'الفريق والقدرات' },
-  { id: 'media', label: 'الوثائق والعرض' },
+  { id: 'media-document', label: 'وثيقة المشروع' },
+  { id: 'media-presentation', label: 'العرض التقديمي' },
+  { id: 'media-podcast', label: 'البودكاست' },
+  { id: 'media-video', label: 'الفيديو التعريفي' },
   { id: 'faq', label: 'الأسئلة الشائعة' },
 ];
 

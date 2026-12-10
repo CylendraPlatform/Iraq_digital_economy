@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="container-page py-12 sm:py-14 grid gap-10 lg:grid-cols-[1.2fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
-            <BrandMark className="w-10 h-10" />
+            <BrandMark className="w-10 h-10 shrink-0" surface="dark" />
             <h2 id="footer-title" className="text-base font-extrabold text-white leading-7">{siteConfig.name.ar}</h2>
           </div>
           <p className="mt-4 text-sm leading-7 text-white/70">{siteConfig.name.tagline}</p>

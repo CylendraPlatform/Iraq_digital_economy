@@ -8,7 +8,7 @@ import manifest from './content-manifest.json';
  *   - project name, tagline and disclaimer      -> siteConfig.name / disclaimer
  *   - contact channels (left empty on purpose)  -> siteConfig.contact
  *   - contact form wiring                       -> siteConfig.form
- *   - media (document, deck, video, hero)       -> content-manifest.json "media"
+ *   - media (document, deck, video, podcast, hero) -> content-manifest.json "media"
  *   - SEO title / description / OG image        -> content-manifest.json "seo"
  *   - colours                                   -> CSS tokens in src/index.css (:root)
  *
@@ -78,6 +78,7 @@ export const siteConfig = {
   seo: manifest.seo,
   media: {
     document: toMediaAsset(manifest.media.document),
+    blueprint: toMediaAsset(manifest.media.blueprint),
     presentation: toMediaAsset(manifest.media.presentation),
     video: toMediaAsset(manifest.media.video),
     heroVisual: toMediaAsset(manifest.media.heroVisual),
@@ -89,6 +90,30 @@ export const siteConfig = {
   },
   copyrightYear: new Date().getFullYear(),
 } as const;
+
+/** Episode details shown beside the podcast player. Only verified facts belong here. */
+export interface PodcastEpisode {
+  readonly format: string;
+  readonly sizeBytes: number;
+  /** Short episode summary, written from the transcript topics only. */
+  readonly description: string;
+  /** Cover photo path under public/. Empty = built-in artwork, never a borrowed image. */
+  readonly cover: string;
+  readonly coverAlt: string;
+  /** "What you'll hear" items. Taken from the episode transcript only; empty until it is reviewed. */
+  readonly topics: readonly string[];
+}
+
+function toPodcastEpisode(raw: Record<string, unknown>): PodcastEpisode {
+  const text = (key: string): string => (typeof raw[key] === 'string' ? (raw[key] as string) : '');
+  const size = typeof raw.sizeBytes === 'number' && raw.sizeBytes > 0 ? raw.sizeBytes : 0;
+  const topics = Array.isArray(raw.topics)
+    ? raw.topics.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+    : [];
+  return { format: text('format'), sizeBytes: size, description: text('description'), cover: text('cover'), coverAlt: text('coverAlt'), topics };
+}
+
+export const podcastEpisode: PodcastEpisode = toPodcastEpisode(manifest.media.podcast);
 
 export const PARTNERSHIP_EVENT = 'iraq-crypto:open-contact';
 

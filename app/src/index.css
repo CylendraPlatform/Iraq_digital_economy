@@ -1,3 +1,8 @@
+@import '@fontsource/tajawal/400.css';
+@import '@fontsource/tajawal/500.css';
+@import '@fontsource/tajawal/700.css';
+@import '@fontsource/tajawal/800.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -254,4 +259,89 @@
   @media (prefers-reduced-motion: reduce) {
     .animate-drift, .animate-dash { animation: none !important; }
   }
+
+  /* Presentation viewer controls (src/features/presentation). Brand: navy #102A43, teal #007F91, blue #2563EB. */
+  .deck-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    font-size: 0.925rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .deck-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .deck-btn:focus-visible,
+  .deck-icon-btn:focus-visible {
+    outline: 2px solid #38BDF8;
+    outline-offset: 2px;
+  }
+
+  .deck-btn-primary {
+    background: #007F91;
+    color: #fff;
+  }
+
+  .deck-btn-primary:hover:not(:disabled) {
+    background: #2563EB;
+  }
+
+  .deck-btn-ghost {
+    border: 1.5px solid rgb(255 255 255 / 0.28);
+    color: #fff;
+  }
+
+  .deck-btn-ghost:hover:not(:disabled) {
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .deck-btn-light {
+    background: #fff;
+    color: #102A43;
+    border: 1px solid #D5DEE8;
+  }
+
+  .deck-btn-light:hover:not(:disabled) {
+    border-color: #007F91;
+    color: #007F91;
+  }
+
+  .deck-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    color: #fff;
+    border: 1.5px solid rgb(255 255 255 / 0.22);
+    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    cursor: pointer;
+  }
+
+  .deck-icon-btn:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.1);
+    border-color: rgb(255 255 255 / 0.6);
+  }
+
+  .deck-icon-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+
+  .deck-thumbs {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+  }
 }
+

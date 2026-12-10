@@ -99,14 +99,27 @@ export function Reveal({ children, className = '' }: RevealProps) {
   );
 }
 
-/** Neutral, non-final project mark (abstract linked blocks). Replace when an approved identity exists. */
-export function BrandMark({ className = 'w-9 h-9' }: { readonly className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden="true" focusable="false">
-      <rect width="40" height="40" rx="10" fill="rgb(var(--c-navy))" />
-      <path d="M11 15.5 20 10l9 5.5v9L20 30l-9-5.5z" fill="none" stroke="rgb(var(--c-teal-2))" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M20 10v20M11 15.5l18 9M29 15.5l-18 9" stroke="#fff" strokeOpacity=".35" strokeWidth="1.2" />
-      <circle cx="20" cy="20" r="3" fill="#fff" />
-    </svg>
+/**
+ * Project mark: the navy and teal linked-chain logo, public/images/brand-mark.png (also the source of the
+ * favicon, Apple touch icon and share image: scripts/generate-og-image.mjs). Its background is transparent,
+ * so on dark surfaces it sits on a white tile to keep the navy link visible. Decorative: the project name is
+ * always written beside it.
+ */
+export const BRAND_MARK_SRC = '/images/brand-mark.png';
+
+interface BrandMarkProps {
+  readonly className?: string;
+  /** 'dark' = placed on a navy surface (footer). */
+  readonly surface?: 'light' | 'dark';
+}
+
+export function BrandMark({ className = 'w-9 h-9', surface = 'light' }: BrandMarkProps) {
+  const image = (
+    <img src={BRAND_MARK_SRC} alt="" aria-hidden="true" width={500} height={392} decoding="async" className="w-full h-full object-contain" data-testid="brand-mark" />
+  );
+  return surface === 'dark' ? (
+    <span className={`${className} inline-flex items-center justify-center rounded-xl bg-white p-1.5`}>{image}</span>
+  ) : (
+    <span className={`${className} inline-flex items-center justify-center`}>{image}</span>
   );
 }

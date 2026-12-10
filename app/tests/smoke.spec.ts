@@ -11,7 +11,10 @@ const SECTION_ORDER = [
   'value',
   'partnership',
   'team',
-  'media',
+  'media-document',
+  'media-presentation',
+  'media-podcast',
+  'media-video',
   'faq',
   'contact',
 ];
@@ -112,11 +115,105 @@ test.describe('Showcase smoke', () => {
     await expect(page.locator('#governance')).toBeInViewport();
   });
 
-  test('media placeholders are shown instead of broken downloads', async ({ page }) => {
+  test('"more" menu links reach each separate media section', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await openProposal(page);
-    const media = page.locator('#media');
-    await expect(media.getByText('قيد الإعداد').first()).toBeVisible();
-    await expect(media.locator('a[download]')).toHaveCount(0);
+    const nav = page.getByRole('navigation', { name: 'التنقل الرئيسي' });
+    const targets: ReadonlyArray<readonly [string, string]> = [
+      ['وثيقة المشروع', '#media-document'],
+      ['العرض التقديمي', '#media-presentation'],
+      ['البودكاست', '#media-podcast'],
+      ['الفيديو التعريفي', '#media-video'],
+    ];
+    for (const [label, selector] of targets) {
+      await nav.getByRole('button', { name: 'المزيد' }).click();
+      await nav.getByRole('link', { name: label, exact: true }).click();
+      await expect(page.locator(selector)).toBeInViewport();
+    }
+  });
+
+  test('mobile menu links reach the podcast section', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openProposal(page);
+    await page.getByRole('button', { name: 'فتح القائمة' }).click();
+    await page.getByRole('navigation', { name: 'قائمة الجوال' }).getByRole('link', { name: 'البودكاست', exact: true }).click();
+    await expect(page.locator('#media-podcast')).toBeInViewport();
+  });
+
+  test('media types have their own sections and placeholders instead of broken downloads', async ({ page }) => {
+    await openProposal(page);
+    const video = page.locator('#media-video');
+    const podcast = page.locator('#media-podcast');
+    const presentation = page.locator('#media-presentation');
+    const document = page.locator('#media-document');
+    await expect(video).toContainText('فيديو تعريفي بالمشروع');
+    await expect(podcast).toContainText('بودكاست المشروع');
+    await expect(presentation).toContainText('استعرض العرض الاستثماري للمشروع');
+    await expect(document).toContainText('الوثيقة الاستثمارية');
+    // The presentation is ready: its own viewer section (tests/presentation.spec.ts) offers the real PDF.
+    await expect(presentation.locator('a[download]')).toHaveAttribute('href', '/slides/presentation.pdf');
+    // The investment study and the technical blueprint are both real PDFs (tests/documents.spec.ts).
+    await expect(document.locator('a[download]')).toHaveCount(2);
+    await expect(video.getByText('قيد الإعداد', { exact: true }).first()).toBeVisible();
+    await expect(video.locator('a[download]')).toHaveCount(0);
+  });
+
+  test('podcast section is ready with its own cover, details and topics', async ({ page }) => {
+    await openProposal(page);
+    const podcast = page.locator('#media-podcast');
+    await expect(podcast.getByText('متاح', { exact: true })).toBeVisible();
+    await expect(podcast.getByRole('img', { name: /غلاف/ })).toBeVisible();
+    await expect(podcast.getByRole('heading', { name: 'ما الذي ستسمعه؟' })).toBeVisible();
+    const topics = podcast.getByTestId('podcast-topics').getByRole('listitem');
+    await expect(topics).toHaveCount(7);
+    await expect(topics.first()).toContainText('مؤشر نشاط العملات المشفرة');
+    await expect(podcast.getByTestId('podcast-topics-pending')).toHaveCount(0);
+    const details = podcast.getByTestId('podcast-details');
+    await expect(details).toContainText('MP3');
+    await expect(details).toContainText('21.9 ميغابايت');
+    const download = podcast.getByRole('link', { name: 'تنزيل الحلقة' });
+    await expect(download).toHaveAttribute('href', '/audio/audio-iraq_digital_economy.mp3');
+    await expect(download).toHaveAttribute('download', 'iraq-crypto-blockchain-podcast.mp3');
+    const response = await page.request.get('/audio/audio-iraq_digital_economy.mp3', { headers: { Range: 'bytes=0-1023' } });
+    expect(response.status()).toBe(206);
+    expect(response.headers()['content-type']).toBe('audio/mpeg');
+  });
+
+  test('podcast player loads real duration, plays, pauses, seeks and changes volume', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openProposal(page);
+    const podcast = page.locator('#media-podcast');
+    await podcast.scrollIntoViewIfNeeded();
+    const audio = podcast.locator('audio');
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration), { timeout: 20_000 }).toBeGreaterThan(60);
+    const realDuration = await audio.evaluate((el: HTMLAudioElement) => el.duration);
+    const minutes = Math.floor(realDuration / 60);
+    const seconds = String(Math.floor(realDuration % 60)).padStart(2, '0');
+    await expect(podcast.getByTestId('podcast-total')).toHaveText(`${minutes}:${seconds}`);
+    await expect(podcast.getByTestId('podcast-details')).toContainText(`${minutes}:${seconds}`);
+
+    await audio.evaluate((el: HTMLAudioElement) => { el.muted = true; });
+    await podcast.getByRole('button', { name: 'تشغيل البودكاست' }).click();
+    await expect(podcast.getByTestId('podcast-state')).toHaveText('قيد التشغيل', { timeout: 15_000 });
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.5);
+    await podcast.getByRole('button', { name: 'إيقاف البودكاست مؤقتاً' }).click();
+    await expect(podcast.getByTestId('podcast-state')).toHaveText('متوقف مؤقتاً');
+    expect(await audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(true);
+
+    const seek = podcast.getByRole('slider', { name: 'موضع التشغيل في الحلقة' });
+    await seek.fill('600');
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => Math.round(el.currentTime))).toBe(600);
+    await expect(podcast.getByTestId('podcast-current')).toHaveText('10:00');
+    await podcast.getByRole('button', { name: 'تقديم 15 ثانية' }).click();
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => Math.round(el.currentTime))).toBe(615);
+    await podcast.getByRole('button', { name: 'رجوع 15 ثانية' }).click();
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => Math.round(el.currentTime))).toBe(600);
+
+    await podcast.getByRole('slider', { name: 'مستوى الصوت' }).fill('0.3');
+    expect(await audio.evaluate((el: HTMLAudioElement) => el.volume)).toBeCloseTo(0.3);
+    await seek.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => Math.round(el.currentTime))).not.toBe(600);
   });
 
   test('contact form validates required fields and keeps consent unchecked', async ({ page }) => {
@@ -138,6 +235,7 @@ test.describe('Showcase smoke', () => {
     await openProposal(page);
     await page.locator('#partnership').getByRole('button', { name: /اطلب اجتماعاً تعريفياً/ }).click();
     await expect(page.locator('#fullName')).toBeFocused();
+    await expect(page.locator('#contact')).toBeInViewport();
   });
 
   test('header stays pinned to the top while scrolling', async ({ page }) => {

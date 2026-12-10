@@ -102,16 +102,55 @@ function clearRateLimit(ip: string): void {
   rateLimitMap.delete(ip);
 }
 
+/**
+ * Resolves a URL sub-path (still percent-encoded, e.g. "slides/slide%20(1).jpg") to a file inside `root`.
+ * Returns null for malformed encoding or anything that would escape `root` (e.g. "%2e%2e/").
+ */
+function resolveInside(root: string, encodedSubPath: string): string | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(encodedSubPath);
+  } catch {
+    return null;
+  }
+  if (decoded.includes('\0')) return null;
+  const base = path.resolve(root);
+  const full = path.resolve(base, decoded);
+  return full.startsWith(base + path.sep) ? full : null;
+}
+
 function serveStaticFile(filePath: string, res: ServerResponse): boolean {
   if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     const data = fs.readFileSync(filePath);
-    res.statusCode = 200;
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Content-Length', Buffer.byteLength(data));
+    res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+
+    // Byte ranges let <audio>/<video> seek, as they can on Netlify's static host.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(res.req?.headers.range ?? '');
+    if (range && (range[1] || range[2])) {
+      const size = data.length;
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start >= size || start > end) {
+        res.statusCode = 416;
+        res.setHeader('Content-Range', `bytes */${size}`);
+        res.end();
+        return true;
+      }
+      const chunk = data.subarray(start, end + 1);
+      res.statusCode = 206;
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+      res.setHeader('Content-Length', chunk.length);
+      res.end(chunk);
+      return true;
+    }
+
+    res.statusCode = 200;
+    res.setHeader('Content-Length', Buffer.byteLength(data));
     res.end(data);
     return true;
   }
@@ -286,6 +325,7 @@ function createAuthMiddleware(isProductionPreview = false, devServer?: ViteDevSe
         pathname.startsWith('/audio/') ||
         (pathname.startsWith('/video/') && pathname !== '/video/trust-hub-bg.mp4') ||
         pathname.startsWith('/visuals/') ||
+        pathname.startsWith('/documentations/') ||
         pathname.endsWith('.pdf') ||
         pathname === '/customer-app-design.html';
 
@@ -332,14 +372,14 @@ function createAuthMiddleware(isProductionPreview = false, devServer?: ViteDevSe
           pathname.startsWith('/protected/audio/') ||
           pathname.startsWith('/protected/video/') ||
           pathname.startsWith('/protected/visuals/') ||
+          pathname.startsWith('/protected/documentations/') ||
           pathname.endsWith('.pdf') ||
           pathname === '/protected/customer-app-design.html'
         ) {
           if (!hasProposal) return send403Forbidden(res, 'Protected Proposal Asset');
           if (isProductionPreview) {
-            const subPath = pathname.slice('/protected/'.length);
-            const filePath = path.join(distRoot, 'protected', subPath);
-            if (serveStaticFile(filePath, res)) return;
+            const filePath = resolveInside(path.join(distRoot, 'protected'), pathname.slice('/protected/'.length));
+            if (filePath && serveStaticFile(filePath, res)) return;
           }
         } else {
           // FAIL-CLOSED DEFAULT FOR ANY UNRECOGNIZED /protected/* PATH
@@ -371,8 +411,8 @@ function createAuthMiddleware(isProductionPreview = false, devServer?: ViteDevSe
             const filePath = path.join(distRoot, 'protected/images', matchedSensitiveImage);
             if (serveStaticFile(filePath, res)) return;
           } else {
-            const filePath = path.join(distRoot, 'protected', pathname.slice(1));
-            if (serveStaticFile(filePath, res)) return;
+            const filePath = resolveInside(path.join(distRoot, 'protected'), pathname.slice(1));
+            if (filePath && serveStaticFile(filePath, res)) return;
           }
         } else if (devServer && isProposalPath && (req.headers.accept || '').includes('text/html')) {
           // In Vite dev mode, serve and transform proposal/index.html
